@@ -77,7 +77,7 @@ if (gallery) {
     const elapsed = lastTime ? Math.min(time - lastTime, 50) : 0;
     lastTime = time;
     // Whole repeated sequences make the phase change invisible at the seam.
-    translation -= elapsed * 0.018;
+    translation -= elapsed * 0.027; // 27 CSS pixels per second.
     if (translation <= -period) translation += period;
     writeTransform();
     updateSelection();

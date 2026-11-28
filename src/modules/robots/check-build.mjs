@@ -34,5 +34,16 @@ export default async function checkRobots({ dist, homepage }) {
   }
   assert.match(competition.detail, /R1 · Mobile manipulator/);
   assert.match(competition.detail, /R2 · Omni-wheel robot/);
-  assert.ok(albums.has('/robots/me2110/'), 'The ME 2110 course project needs its own album.');
+  const project = homepage.match(/<article\b[^>]*id="project-me2110"[^>]*>([\s\S]*?)<\/article>/)?.[1];
+  const title = project?.match(/<h3\b[^>]*>([\s\S]*?)<\/h3>/)?.[1].replace(/<[^>]*>/g, '').trim();
+  assert.ok(title, 'Missing ME 2110 project heading');
+  const albumHref = project.match(/href="(\/robots\/[^"#?]+\/)"/)?.[1];
+  const album = albums.get(albumHref);
+  assert.ok(album, 'The project and photo wall must open the same album.');
+  assert.ok(wall.includes('aria-label="查看 ' + title + ' 项目相册"'));
+  assert.equal(album.detail.match(/<h1\b[^>]*>([^<]*)<\/h1>/)?.[1], title);
+  assert.ok(album.detail.includes('<title>' + title + ' | Keyan Dong</title>'));
+  for (const property of ['og:title', 'twitter:title']) {
+    assert.ok(album.detail.includes('property="' + property + '" content="' + title + '"'));
+  }
 }

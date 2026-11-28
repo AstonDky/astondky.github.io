@@ -1,11 +1,11 @@
 ---
-import {getCollection} from 'astro:content';
+import { getRobotAlbums } from '../albums';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import RobotDetail from '../RobotDetail.astro';
 import {UI} from '../ui';
 import '../styles.css';
 export async function getStaticPaths() {
-  const projects = await getCollection('robots');
+  const projects = await getRobotAlbums();
   return projects.flatMap(entry => [
     { params: { id: entry.id }, props: { entry, initialPhoto: entry.data.photos[0]?.id } },
     // Existing platform links open the same project album at the corresponding robot.

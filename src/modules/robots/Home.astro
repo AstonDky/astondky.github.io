@@ -1,10 +1,10 @@
 ---
-import { getCollection } from 'astro:content';
+import { getRobotAlbums } from './albums';
 import RobotGallery from './RobotGallery.astro';
 import HomeSection from '../../components/home/HomeSection.astro';
 
 interface Props { id: string; title: string }
-const robots = (await getCollection('robots')).sort((a, b) => a.data.order - b.data.order);
+const robots = (await getRobotAlbums()).sort((a, b) => a.data.order - b.data.order);
 const photos = robots.flatMap(robot => {
   const [cover, secondary = cover] = robot.data.photos;
   return cover ? [{
