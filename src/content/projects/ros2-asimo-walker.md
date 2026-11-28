@@ -1,5 +1,5 @@
 ---
-title: ROS 2 ASIMO Walker
+title: ROS 2 ASIMO-style Walker
 order: 3
 image: /images/projects/ros2-asimo-walker.png
 video: /media/projects/ros2-asimo-walker/asimo-montage.mp4

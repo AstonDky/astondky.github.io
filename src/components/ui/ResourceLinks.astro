@@ -3,7 +3,7 @@ import pdfIcon from '../../assets/resource-icons/ic_fluent_document_pdf_24_regul
 import codeIcon from '../../assets/resource-icons/ic_fluent_code_24_regular.svg?raw';
 
 interface Props {
-  links: Array<{ label: string; href?: string }>;
+  links: Array<{ label: string; href?: string; githubStars?: number }>;
 }
 const { links } = Astro.props;
 ---
@@ -14,24 +14,23 @@ const { links } = Astro.props;
     return <a class="resource-link" href={link.href}
       role={link.href === undefined ? 'link' : undefined}
       aria-disabled={link.href === undefined ? 'true' : undefined}
-      aria-label={link.label}>
+      aria-label={link.githubStars === undefined ? link.label : undefined}>
       {icon && <span class="resource-icon" aria-hidden="true" set:html={icon} />}
       <span>{link.label}</span>
+      {link.githubStars !== undefined && <span>· <span data-github-stars={link.href}>{link.githubStars} {link.githubStars === 1 ? 'star' : 'stars'}</span></span>}
     </a>;
   })}
 </div>
 
 <script>
-  for (const link of document.querySelectorAll<HTMLAnchorElement>('.resource-link[href^="https://github.com/"][href$="/stargazers"]')) {
-    const repo = new URL(link.href).pathname.replace(/\/stargazers$/, '');
+  for (const stars of document.querySelectorAll<HTMLElement>('[data-github-stars]')) {
+    const repo = new URL(stars.dataset.githubStars!).pathname;
     fetch(`https://api.github.com/repos${repo}`)
       .then(response => response.ok ? response.json() : null)
       .then(data => {
         if (!Number.isInteger(data?.stargazers_count)) return;
         const count = data.stargazers_count;
-        const label = `${count} ${count === 1 ? 'star' : 'stars'}`;
-        link.textContent = label;
-        link.setAttribute('aria-label', label);
+        stars.textContent = `${count} ${count === 1 ? 'star' : 'stars'}`;
       })
       .catch(() => { /* The static count and repository link remain available offline. */ });
   }

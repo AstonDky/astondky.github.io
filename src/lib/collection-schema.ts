@@ -10,7 +10,7 @@ export const entry = z.object({
   image: z.string().optional(),
   copy: z.string().optional(),
   links: z.array(z.union([
-    z.object({ label: z.string(), href: z.string() }),
+    z.object({ label: z.string(), href: z.string(), githubStars: z.number().int().nonnegative().optional() }),
     z.object({ label: z.literal('Code'), href: z.undefined().optional() }),
   ])).default([]),
 });

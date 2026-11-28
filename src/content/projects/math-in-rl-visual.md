@@ -11,8 +11,7 @@ description: |-
 links:
   - label: Code
     href: https://github.com/AstonDky/Math_in_RL_Visual
-  - label: 28 stars
-    href: https://github.com/AstonDky/Math_in_RL_Visual/stargazers
+    githubStars: 28
   - label: Demo
     href: /media/projects/math-in-rl-visual/rl-demo.mp4
 ---

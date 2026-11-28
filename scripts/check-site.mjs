@@ -20,8 +20,10 @@ for(const file of htmlFiles){
   const researchSection=file===path.join(dist,'index.html')?html.match(/<section\b[^>]*\bid="research"[^>]*>[\s\S]*?<\/section>/):null;
   assert.doesNotMatch(html,/Claude Shannon|shannon@|Father of Information Theory|"jobTitle":"Professor"|href="\/dev-tools/);
   for(const match of html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)){
-    if(!/\baria-label="Code"/.test(match[1]) && match[2].trim() !== 'Code')continue;
+    const starsRepo = match[2].match(/\bdata-github-stars="([^"]+)"/)?.[1];
+    if(!starsRepo && !/\baria-label="Code"/.test(match[1]) && match[2].trim() !== 'Code')continue;
     const href=match[1].match(/\bhref="([^"]*)"/)?.[1];
+    if(starsRepo)assert.equal(starsRepo, href, 'The star count must belong to the linked repository.');
     if(href === undefined){
       assert.match(match[1],/\brole="link"/,'Inactive Code must retain link semantics in '+path.relative(dist,file));
       assert.match(match[1],/\baria-disabled="true"/,'Inactive Code must be marked disabled in '+path.relative(dist,file));
