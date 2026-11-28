@@ -1,0 +1,7 @@
+---
+import HomeSection from './HomeSection.astro';
+interface Props { id: string; title: string }
+---
+<HomeSection {...Astro.props}>
+  <p data-section-unavailable>This section is temporarily unavailable.</p>
+</HomeSection>

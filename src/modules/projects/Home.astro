@@ -1,0 +1,77 @@
+---
+import { getCollection } from 'astro:content';
+import HomeSection from '../../components/home/HomeSection.astro';
+import ProjectAnimation from './ProjectAnimation.astro';
+import ResourceLinks from '../../components/ui/ResourceLinks.astro';
+import './styles.css';
+
+interface Props { id: string; title: string }
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+<HomeSection {...Astro.props}>
+  {projects.map(entry => {
+    const { title, image, imageAlt, video, animation, description, instructor, links } = entry.data;
+    const detailHref = entry.body?.trim() ? `/projects/${entry.id}/` : undefined;
+    const paragraphs = description?.split(/\n\s*\n/).map(paragraph => paragraph.trim()).filter(Boolean) ?? [];
+    return (
+      <article id={`project-${entry.id}`} class:list={['project-entry', 'work-entry', { 'work-with-media': image || video }]}>
+        {(image || video) && <div class="work-media">
+        {animation && image ? <ProjectAnimation animation={animation} poster={image}
+          video={video} alt={imageAlt ?? title} /> : video ? <video
+          data-project-video
+          src={video}
+          poster={image}
+          aria-label={imageAlt ?? title}
+          controls
+          muted
+          loop
+          playsinline
+          preload="metadata"
+        /> : image && (detailHref
+          ? <a href={detailHref} tabindex="-1" aria-hidden="true"><img src={image} alt="" loading="lazy" /></a>
+          : <img src={image} alt={imageAlt ?? title} loading="lazy" />)}
+        </div>}
+        <div class="work-copy">
+          <h3>{detailHref ? <a href={detailHref}>{title}</a> : title}</h3>
+          {instructor && <p class="project-instructor">Instructed by <a href={instructor.href}>{instructor.name}</a></p>}
+          {paragraphs.map(paragraph => <p>{paragraph}</p>)}
+          {links.length > 0 && <ResourceLinks links={links} />}
+        </div>
+      </article>
+    );
+  })}
+</HomeSection>
+
+<script>
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLVideoElement>('[data-project-video]').forEach(video => {
+    let visible = false;
+    let userPaused = false;
+    let automaticPause = false;
+
+    function updatePlayback() {
+      if (reducedMotion.matches || document.hidden || !visible) {
+        if (!video.paused) {
+          automaticPause = true;
+          video.pause();
+        }
+      } else if (!userPaused) {
+        // Autoplay may be blocked; native controls remain available.
+        void video.play().catch(() => {});
+      }
+    }
+
+    video.addEventListener('pause', () => {
+      if (automaticPause) automaticPause = false;
+      else userPaused = true;
+    });
+    video.addEventListener('play', () => { userPaused = false; });
+    reducedMotion.addEventListener('change', updatePlayback);
+    document.addEventListener('visibilitychange', updatePlayback);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      updatePlayback();
+    }).observe(video);
+  });
+</script>

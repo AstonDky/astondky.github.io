@@ -1,0 +1,22 @@
+---
+interface Props {
+  video: { mp4: string; webm?: string; poster: string };
+  title: string;
+}
+const { video, title } = Astro.props;
+const media = '(prefers-reduced-motion: no-preference)';
+---
+<video class="research-video" width="1280" height="720" aria-label={title}
+  poster={video.poster} autoplay muted loop playsinline controls preload="metadata">
+  <source src={video.mp4} type="video/mp4" media={media} />
+  {video.webm && <source src={video.webm} type="video/webm" media={media} />}
+</video>
+
+<script>
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  motion.addEventListener('change', () => {
+    for (const video of document.querySelectorAll<HTMLVideoElement>('video.research-video')) {
+      video.load();
+    }
+  });
+</script>

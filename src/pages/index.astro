@@ -1,0 +1,18 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContentBoundary from '../components/home/ContentBoundary.astro';
+import HomeSection from '../components/home/HomeSection.astro';
+import { HOME_SECTIONS } from '../config/navigation.mjs';
+
+const modules = import.meta.glob<{ default: typeof HomeSection }>('../modules/*/Home.astro');
+---
+<BaseLayout title="About">
+  {HOME_SECTIONS.map(({ id, title }) => {
+    const load = modules[`../modules/${id}/Home.astro`];
+    return load
+      ? <ContentBoundary id={id} title={title}>
+          {load().then(({ default: Content }) => <Content id={id} title={title} />)}
+        </ContentBoundary>
+      : <HomeSection id={id} title={title} />;
+  })}
+</BaseLayout>

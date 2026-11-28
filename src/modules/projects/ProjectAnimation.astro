@@ -1,0 +1,56 @@
+---
+interface Props {
+  animation: string;
+  poster: string;
+  video?: string;
+  alt: string;
+}
+const { animation, poster, video, alt } = Astro.props;
+const motionPreference = '(prefers-reduced-motion: no-preference)';
+const fullSizeLabel = video ? 'Open full-size video' : 'Open full-size animation';
+---
+<div class="motion-preview" data-motion-preview>
+  <a href={video ?? animation} title={fullSizeLabel}>
+    <picture>
+      <source type="image/webp" media={motionPreference} srcset={animation} />
+      <img src={poster} alt={alt + ' ' + fullSizeLabel + '.'} loading="lazy" />
+    </picture>
+  </a>
+  <button type="button" hidden>Show still frame</button>
+</div>
+
+<script>
+  const systemMotion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  for (const preview of document.querySelectorAll('[data-motion-preview]')) {
+    const source = preview.querySelector('source')!;
+    const button = preview.querySelector('button')!;
+
+    function updateLabel() {
+      button.textContent = window.matchMedia(source.media).matches ? 'Show still frame' : 'Play animation';
+    }
+    button.hidden = false;
+    updateLabel();
+    button.addEventListener('click', () => {
+      source.media = window.matchMedia(source.media).matches ? 'not all' : 'all';
+      updateLabel();
+    });
+    systemMotion.addEventListener('change', () => {
+      source.media = systemMotion.media;
+      updateLabel();
+    });
+  }
+</script>
+
+<style>
+  .motion-preview { position:relative; align-self:start; }
+  .motion-preview a, .motion-preview picture { display:block; }
+  .motion-preview button {
+    position:absolute; right:.45rem; bottom:.45rem; padding:.3rem .55rem;
+    border:0; border-radius:.25rem; background:#13252e; color:white;
+    font:inherit; font-size:.875rem; line-height:1.5; min-height:40px; cursor:pointer;
+  }
+  @media (pointer:coarse) { .motion-preview button { min-height:44px; } }
+  @media (hover:hover) and (pointer:fine) {
+    .motion-preview:not(:hover):not(:focus-within) button { opacity:0; }
+  }
+</style>

@@ -1,0 +1,20 @@
+---
+import { getCollection } from 'astro:content';
+import RobotGallery from './RobotGallery.astro';
+import HomeSection from '../../components/home/HomeSection.astro';
+
+interface Props { id: string; title: string }
+const robots = (await getCollection('robots')).sort((a, b) => a.data.order - b.data.order);
+const photos = robots.flatMap(robot => {
+  const [cover, secondary = cover] = robot.data.photos;
+  return cover ? [{
+    ...cover,
+    secondary,
+    robot: robot.data.title,
+    detailHref: `/robots/${robot.id}/?photo=${cover.id}`,
+  }] : [];
+});
+---
+<HomeSection {...Astro.props}>
+  {photos.length > 0 && <RobotGallery photos={photos} />}
+</HomeSection>

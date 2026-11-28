@@ -1,0 +1,22 @@
+---
+import {getCollection} from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import RobotDetail from '../RobotDetail.astro';
+import {UI} from '../ui';
+import '../styles.css';
+export async function getStaticPaths() {
+  const projects = await getCollection('robots');
+  return projects.flatMap(entry => [
+    { params: { id: entry.id }, props: { entry, initialPhoto: entry.data.photos[0]?.id } },
+    // Existing platform links open the same project album at the corresponding robot.
+    ...entry.data.parts.map(part => ({
+      params: { id: part.id }, props: { entry, initialPhoto: part.cover },
+    })),
+  ]);
+}
+const {entry, initialPhoto}=Astro.props;
+---
+<BaseLayout title={entry.data.title}>
+  <a href="/#robots" class="back-link" data-return-robots>{UI.backToRobots}</a>
+  <RobotDetail entry={entry} initialPhoto={initialPhoto} />
+</BaseLayout>

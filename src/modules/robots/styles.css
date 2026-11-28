@@ -1,0 +1,10 @@
+.detail-photo { margin:0; }
+.detail-photo[hidden] { display:none; }
+.detail-photo img { display:block; width:100%; height:auto; max-height:560px; object-fit:contain; background:var(--surface); }
+.detail-photo figcaption { color:var(--text-muted); font-size:.875rem; line-height:1.5; padding:.75rem 0; }
+.detail-thumbnails { display:flex; gap:.75rem; margin:0 0 1.5rem; padding:.25rem; overflow-x:auto; }
+.detail-thumbnails[hidden] { display:none; }
+.detail-thumbnails button { flex:none; padding:3px; background:transparent; border:2px solid transparent; border-radius:4px; }
+.detail-thumbnails button[aria-pressed=true] { border-color:var(--accent); }
+.detail-thumbnails img { display:block; width:80px; height:60px; object-fit:contain; }
+.robot-detail>.prose { margin-top:1.5rem; }

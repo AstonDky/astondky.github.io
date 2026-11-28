@@ -1,0 +1,13 @@
+---
+import { getEntry, render } from 'astro:content';
+import HomeSection from '../../components/home/HomeSection.astro';
+
+interface Props { id: string; title: string }
+const bio = await getEntry('bio', 'bio');
+const copyId = bio?.data.copy?.replace(/\.md$/, '').toLowerCase();
+const copy = (copyId ? await getEntry('copy', copyId) : undefined) ?? bio;
+const Bio = copy ? (await render(copy)).Content : null;
+---
+<HomeSection {...Astro.props}>
+  <div class="prose">{Bio && <Bio />}</div>
+</HomeSection>

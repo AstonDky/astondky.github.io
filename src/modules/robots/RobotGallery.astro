@@ -1,0 +1,173 @@
+---
+import { UI } from './ui';
+
+interface Photo {
+  id: string;
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
+interface Props {
+  photos: Array<Photo & {
+    robot: string;
+    secondary: Photo;
+    detailHref: string;
+  }>;
+}
+
+const { photos } = Astro.props;
+---
+
+<div class="gallery" data-robot-gallery>
+  <div id="robot-gallery-viewport" class="gallery-viewport" role="region" aria-label={UI.galleryLabel} tabindex="0">
+    <div class="gallery-track" data-gallery-track>
+      <ul class="gallery-sequence" data-gallery-originals role="list">
+        {photos.map(photo => (
+          <li class="gallery-item">
+            <a class="gallery-photo" href={photo.detailHref} data-photo-id={photo.id} aria-label={UI.openRobot.replace('{robot}', photo.robot)} draggable="false">
+              <img class="gallery-photo-layer gallery-photo-echo" src={photo.secondary.src} width={photo.secondary.width} height={photo.secondary.height} alt="" aria-hidden="true" loading="lazy" decoding="async" draggable="false" />
+              <img class="gallery-photo-layer gallery-photo-back" src={photo.secondary.src} width={photo.secondary.width} height={photo.secondary.height} alt="" aria-hidden="true" loading="lazy" decoding="async" draggable="false" />
+              <img class="gallery-photo-cover" src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async" draggable="false" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  import './robot-gallery';
+</script>
+
+<style>
+  .gallery {
+    --gallery-photo-height: 220px;
+    min-width: 0;
+    border: 1px solid color-mix(in srgb, var(--foreground) 20%, var(--background));
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .gallery-viewport {
+    position: relative;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-behavior: auto;
+    touch-action: pan-x pan-y pinch-zoom;
+  }
+
+  .gallery-viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gallery-track,
+  .gallery-sequence {
+    display: flex;
+    gap: 4px;
+    width: max-content;
+  }
+
+  .gallery-track {
+    position: relative;
+  }
+
+  .gallery-sequence {
+    flex: none;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .gallery-item {
+    flex: none;
+    min-width: 0;
+    margin: 0;
+    /* The back layer extends 6px above the cover. Center the whole stack. */
+    padding: 28px 14px 22px 8px;
+  }
+
+  .gallery-photo {
+    position: relative;
+    isolation: isolate;
+    display: block;
+    width: max-content;
+    cursor: pointer;
+    text-decoration: none;
+    -webkit-tap-highlight-color: color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+
+  .gallery-photo-cover {
+    position: relative;
+    z-index: 2;
+    display: block;
+    height: var(--gallery-photo-height);
+    width: auto;
+    max-width: none;
+  }
+
+  .gallery-photo img {
+    border-radius: 5px;
+  }
+
+  .gallery-photo-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    transition: opacity 160ms ease-out;
+  }
+
+  .gallery-photo-back {
+    z-index: 1;
+    opacity: .62;
+    filter: blur(.5px);
+    transform: translate(4px, -3px);
+  }
+
+  .gallery-photo-echo {
+    opacity: .25;
+    filter: blur(1.25px);
+    transform: translate(8px, -6px);
+  }
+
+  .gallery-photo:hover .gallery-photo-back {
+    opacity: .7;
+  }
+
+  .gallery-photo:hover .gallery-photo-echo {
+    opacity: .3;
+  }
+
+  .gallery-viewport:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .gallery-photo:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+  }
+
+  @media (max-width: 600px) {
+    .gallery {
+      --gallery-photo-height: 184px;
+    }
+
+    .gallery-item {
+      padding: 26px 12px 20px 6px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gallery-photo-layer {
+      transition: none;
+    }
+  }
+</style>

@@ -1,0 +1,48 @@
+---
+import pdfIcon from '../../assets/resource-icons/ic_fluent_document_pdf_24_regular.svg?raw';
+import codeIcon from '../../assets/resource-icons/ic_fluent_code_24_regular.svg?raw';
+
+interface Props {
+  links: Array<{ label: string; href?: string }>;
+}
+const { links } = Astro.props;
+---
+<div class="entry-links">
+  {links.map(link => {
+    const icon = link.label === 'Code' ? codeIcon
+      : link.label === 'PDF' || link.label === 'Paper' ? pdfIcon : undefined;
+    return <a class="resource-link" href={link.href}
+      role={link.href === undefined ? 'link' : undefined}
+      aria-disabled={link.href === undefined ? 'true' : undefined}
+      aria-label={link.label}>
+      {icon && <span class="resource-icon" aria-hidden="true" set:html={icon} />}
+      <span>{link.label}</span>
+    </a>;
+  })}
+</div>
+
+<script>
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.resource-link[href^="https://github.com/"][href$="/stargazers"]')) {
+    const repo = new URL(link.href).pathname.replace(/\/stargazers$/, '');
+    fetch(`https://api.github.com/repos${repo}`)
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (!Number.isInteger(data?.stargazers_count)) return;
+        const count = data.stargazers_count;
+        const label = `${count} ${count === 1 ? 'star' : 'stars'}`;
+        link.textContent = label;
+        link.setAttribute('aria-label', label);
+      })
+      .catch(() => { /* The static count and repository link remain available offline. */ });
+  }
+</script>
+
+<style>
+  .resource-link { display:inline-flex; align-items:center; gap:.5rem; min-height:40px; padding:.5rem 0; color:var(--accent); font-size:.875rem; font-weight:600; line-height:1.5; text-decoration:none; }
+  .resource-link[href]:hover { color:var(--foreground); text-decoration:underline; }
+  .resource-link[aria-disabled="true"] { color:var(--text-muted); }
+  .resource-icon { display:block; width:18px; height:18px; flex:none; }
+  .resource-icon :global(svg) { display:block; width:100%; height:100%; }
+  .resource-icon :global(path) { fill:currentColor; }
+  @media(pointer:coarse) { .resource-link { min-height:44px; } }
+</style>

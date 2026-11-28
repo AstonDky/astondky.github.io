@@ -1,0 +1,30 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import HomeSection from '../../components/home/HomeSection.astro';
+import ResearchVideo from './ResearchVideo.astro';
+import ResourceLinks from '../../components/ui/ResourceLinks.astro';
+import './styles.css';
+
+interface Props { id: string; title: string }
+const research = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
+const items = await Promise.all(research.map(async entry => {
+  const copyId = entry.data.copy?.replace(/\.md$/, '').toLowerCase();
+  const copy = copyId ? await getEntry('copy', copyId) : entry;
+  if (!copy) return null;
+  const title = copy.body?.match(/^#\s+(.+)$/m)?.[1] ?? entry.data.title;
+  return { entry, title, Content: (await render(copy)).Content };
+}));
+const researchItems = items.filter(item => item !== null);
+---
+<HomeSection {...Astro.props}>
+  {researchItems.map(({entry,title,Content}) => (
+    <article class:list={['research-entry', 'work-entry', { 'work-with-media': entry.data.video }]}>
+      {entry.data.video && <div class="work-media"><ResearchVideo video={entry.data.video} title={title} /></div>}
+      <div class="work-copy">
+        <h3>{title}</h3>
+        <div class="prose"><Content /></div>
+        {entry.data.links.length > 0 && <ResourceLinks links={entry.data.links} />}
+      </div>
+    </article>
+  ))}
+</HomeSection>

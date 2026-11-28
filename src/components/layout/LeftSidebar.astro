@@ -1,0 +1,28 @@
+---
+import { getEntry } from 'astro:content';
+import { UI } from '../../config/ui';
+import { SITE } from '../../config/site';
+import Icon from '../ui/Icon.astro';
+const bio = await getEntry('bio', 'bio').catch(error => {
+  console.error('Could not load the About sidebar profile.', error);
+  return undefined;
+});
+---
+<aside class="sidebar">
+  <a href="/#about" class="profile-home">
+    {bio?.data.avatar && <img src={'/'+bio.data.avatar} width="240" height="240" class="sidebar-avatar" alt={UI.portraitAlt} fetchpriority="high" />}
+    <span class="sidebar-name">{bio?.data.name ?? SITE.author}</span>
+  </a>
+  {(bio?.data.institution || bio?.data.shortBio) && <div class="sidebar-identity">
+    {bio.data.institution && <p class="sidebar-info">{bio.data.institution}</p>}
+    {bio.data.shortBio && <p class="sidebar-bio">{bio.data.shortBio}</p>}
+  </div>}
+  {bio && (bio.data.email || bio.data.links.length > 0) && <div class="profile-contact" role="group" aria-label="Profile links">
+    {bio.data.email && <a class="profile-link" href={`mailto:${bio.data.email}`} aria-label={`Email: ${bio.data.email}`} title={`Email: ${bio.data.email}`}>
+      <span class="profile-icon" aria-hidden="true"><Icon name="Mail" size={20} /></span>
+    </a>}
+    {bio.data.links.map(link => <a class="profile-link" href={link.href} aria-label={link.label} title={link.label}>
+      {link.icon && <span class="profile-icon" aria-hidden="true"><Icon name={link.icon} size={20} /></span>}
+    </a>)}
+  </div>}
+</aside>

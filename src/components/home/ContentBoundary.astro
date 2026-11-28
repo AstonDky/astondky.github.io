@@ -1,0 +1,15 @@
+---
+import Unavailable from './Unavailable.astro';
+
+interface Props { id: string; title: string }
+const { id, title } = Astro.props;
+let html: string | undefined;
+try {
+  html = await Astro.slots.render('default');
+} catch (error) {
+  console.error(`[homepage:${id}] Could not render the section.`, error);
+}
+---
+{html === undefined
+  ? <Unavailable id={id} title={title} />
+  : <Fragment set:html={html} />}
